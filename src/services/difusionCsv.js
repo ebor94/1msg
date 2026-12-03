@@ -13,6 +13,19 @@ function validarTelefonoCo(bruto) {
   return { ok: false };
 }
 
+/**
+ * Limpia un valor de parámetro de plantilla para que Meta no lo rechace: quita
+ * saltos de línea/tabs, colapsa rachas de MÁS de 4 espacios a uno (Meta no admite
+ * >4 espacios seguidos) y recorta los extremos. Un espacio invisible de más no
+ * debe tumbar una campaña entera.
+ */
+function limpiarParam(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/ {5,}/g, ' ')
+    .replace(/^ +| +$/g, '');
+}
+
 /** CSV simple: primera línea = cabeceras, separador coma, sin comillas complejas. */
 function parsearCsv(texto) {
   const lineas = String(texto || '').split(/\r?\n/).filter((l) => l.trim() !== '');
@@ -44,7 +57,7 @@ function construirDestinatarios({ filas, mapeo, agentesActivos }) {
     const tel = validarTelefonoCo(fila[mapeo.telefono]);
     const agenteId = Number(String(fila[mapeo.agente] || '').replace(/\D/g, ''));
     const parametros = (mapeo.variables || []).map((v) =>
-      v.tipo === 'fijo' ? String(v.valor ?? '') : String(fila[v.columna] ?? ''));
+      limpiarParam(v.tipo === 'fijo' ? v.valor : fila[v.columna]));
     const nombre = fila[colNombre] != null && String(fila[colNombre]).trim() !== '' ? String(fila[colNombre]).trim() : null;
     const documento = String(fila[colCedula] || '').replace(/\D/g, '') || null;
     if (!tel.ok) return { telefono: String(fila[mapeo.telefono] || ''), parametros, agenteId: null, nombre, documento, estado: 'omitido', motivo: 'telefono invalido' };
@@ -55,4 +68,4 @@ function construirDestinatarios({ filas, mapeo, agentesActivos }) {
   });
 }
 
-module.exports = { validarTelefonoCo, parsearCsv, validarColumnas, construirDestinatarios };
+module.exports = { validarTelefonoCo, parsearCsv, validarColumnas, construirDestinatarios, limpiarParam };
