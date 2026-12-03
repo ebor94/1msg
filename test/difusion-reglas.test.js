@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const { dentroDeVentana, esperaEnvioMs, clasificarError } = require('../src/services/difusionReglas');
 
 // Colombia = UTC-5, así que Colombia HH:00 = UTC (HH+5):00. 2026-08-03 Lun, 08-08 Sáb, 08-09 Dom.
-test('dentroDeVentana: Lun 10h sí, 07:59 no, 19h no (hora Colombia)', () => {
+test('dentroDeVentana: Lun 07:00 sí, 06:59 no, 19h no (hora Colombia)', () => {
   assert.equal(dentroDeVentana(new Date(Date.UTC(2026, 7, 3, 15, 0))), true);   // Lun 10:00 CO
-  assert.equal(dentroDeVentana(new Date(Date.UTC(2026, 7, 3, 12, 59))), false); // Lun 07:59 CO
+  assert.equal(dentroDeVentana(new Date(Date.UTC(2026, 7, 3, 12, 0))), true);   // Lun 07:00 CO
+  assert.equal(dentroDeVentana(new Date(Date.UTC(2026, 7, 3, 11, 59))), false); // Lun 06:59 CO
   assert.equal(dentroDeVentana(new Date(Date.UTC(2026, 7, 4, 0, 0))), false);   // Lun 19:00 CO
 });
 test('dentroDeVentana: Sáb 12h sí, Sáb 14h no, Dom no (hora Colombia)', () => {

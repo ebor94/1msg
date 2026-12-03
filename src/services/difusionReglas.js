@@ -1,7 +1,7 @@
 'use strict';
 // Reglas PURAS del envío de difusiones: ventana horaria, ritmo y clasificación de error.
 
-/** Ventana: Lun–Vie 08:00–18:59, Sáb 08:00–13:59 (hora Colombia); Dom no. */
+/** Ventana: Lun–Vie 07:00–18:59, Sáb 08:00–13:59 (hora Colombia); Dom no. */
 function dentroDeVentana(fecha) {
   // Hora de pared de Colombia (UTC-5), independiente de la TZ del proceso.
   const bogota = new Date(fecha.getTime() - 5 * 3600 * 1000);
@@ -9,7 +9,7 @@ function dentroDeVentana(fecha) {
   const h = bogota.getUTCHours();
   if (dow === 0) return false;
   if (dow === 6) return h >= 8 && h < 14;
-  return h >= 8 && h < 19;
+  return h >= 7 && h < 19;
 }
 
 /** Espera entre envíos: base (20 s) + jitter [0, jitterMs). rnd inyectable para test. */
