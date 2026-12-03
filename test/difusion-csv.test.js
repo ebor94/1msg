@@ -1,7 +1,25 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validarTelefonoCo, parsearCsv, validarColumnas, construirDestinatarios } = require('../src/services/difusionCsv');
+const { validarTelefonoCo, parsearCsv, validarColumnas, construirDestinatarios, limpiarParam } = require('../src/services/difusionCsv');
+
+test('limpiarParam: colapsa >4 espacios, quita saltos/tabs y recorta extremos', () => {
+  assert.equal(limpiarParam('Pamplona.     '), 'Pamplona.');          // 5 espacios finales → recortado
+  assert.equal(limpiarParam('a     b'), 'a b');                        // 5 espacios internos → uno
+  assert.equal(limpiarParam('a    b'), 'a    b');                      // 4 espacios → se respetan
+  assert.equal(limpiarParam('linea1\nlinea2\ttab'), 'linea1 linea2 tab'); // saltos/tabs → espacio
+  assert.equal(limpiarParam('  hola  '), 'hola');                      // recorta extremos
+  assert.equal(limpiarParam(null), '');                               // nulo → vacío
+});
+
+test('construirDestinatarios limpia los parámetros (>4 espacios)', () => {
+  const [d] = construirDestinatarios({
+    filas: [{ TEL: '3001234567', AG: '1' }],
+    mapeo: { telefono: 'TEL', agente: 'AG', variables: [{ tipo: 'fijo', valor: 'Lugar.     ' }] },
+    agentesActivos: [1],
+  });
+  assert.deepEqual(d.parametros, ['Lugar.']);
+});
 
 test('validarTelefonoCo acepta celular de 10 dígitos y normaliza a 57...', () => {
   assert.deepEqual(validarTelefonoCo('3001234567'), { ok: true, waId: '573001234567@c.us', telefono: '573001234567' });

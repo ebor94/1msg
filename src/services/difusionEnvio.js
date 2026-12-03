@@ -59,7 +59,7 @@ async function enviarDestinatario(dest, dif, def, deps = {}) {
       await dest.update({ estado: clas.estado, errorCodigo: err.codigo || null, intentos: dest.intentos + 1, reintentarEn }, { transaction: t });
       if (clas.marcarExperimento) await Contacto.update({ waExperimento: true }, { where: { id: dest.contactoId }, transaction: t });
     });
-    logger.warn(`difusión ${dif.id} dest ${dest.id}: ${clas.estado} [${err.codigo || ''}]`);
+    logger.warn(`difusión ${dif.id} dest ${dest.id}: ${clas.estado} [${err.codigo || ''}] ${err.message || ''}`);
     return clas.estado;
   }
 
