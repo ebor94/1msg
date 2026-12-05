@@ -26,6 +26,23 @@ describe('store chat', () => {
     expect(global.fetch).toHaveBeenCalledWith('/api/conversaciones/5/leer', expect.objectContaining({ method: 'POST' }));
   });
 
+  it('abrir un traspaso pendiente lo marca leído y apaga el círculo rojo (asignadaPendiente)', async () => {
+    useAuth().agente = { id: 1, rol: 'asesor' };
+    const conv = useConversaciones();
+    conv.items = [{ id: 6, noLeidos: 1, asignadaPendiente: true, agenteId: 1, contacto: { nombreWa: 'Leo' } }];
+
+    global.fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ mensajes: [{ id: 1, direccion: 'in', texto: 'hola' }] }) })
+      .mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, etiquetas: [] }) });
+
+    const chat = useChat();
+    await chat.abrir(conv.items[0]);
+
+    expect(conv.items[0].noLeidos).toBe(0);
+    expect(conv.items[0].asignadaPendiente).toBe(false); // el rojo se apaga al abrir
+    expect(global.fetch).toHaveBeenCalledWith('/api/conversaciones/6/leer', expect.objectContaining({ method: 'POST' }));
+  });
+
   it('abrir en solo lectura (chat de otro agente) carga mensajes pero NO marca leído', async () => {
     useAuth().agente = { id: 1, rol: 'asesor' };
     const conv = useConversaciones();

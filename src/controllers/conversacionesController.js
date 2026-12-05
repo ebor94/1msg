@@ -126,7 +126,7 @@ async function leer(req, res) {
   try {
     const conv = await accesible(req, res);
     if (!conv) return undefined;
-    await Conversacion.update({ noLeidos: 0 }, { where: { id: conv.id } });
+    await Conversacion.update({ noLeidos: 0, asignadaPendiente: false }, { where: { id: conv.id } });
     return res.json({ ok: true });
   } catch (err) {
     logger.error(`leer conversación ${req.params.id}: ${err.message}`);
@@ -608,10 +608,17 @@ async function asignar(req, res) {
       // audit y el evento reflejen el estado real aunque haya una toma concurrente.
       const actual = await Conversacion.findByPk(id, { transaction: t, lock: t.LOCK.UPDATE });
       anterior = actual.agenteId;
-      await Conversacion.update(
-        { agenteId: nuevo, estado: nuevo ? ESTADO_CONVERSACION.ABIERTA : ESTADO_CONVERSACION.NUEVA },
-        { where: { id }, transaction: t },
-      );
+      // Al asignar a un agente concreto, el chat le queda como traspaso pendiente:
+      // no leído (suma en su filtro) y marcado para pintarse en rojo hasta que lo
+      // abra. De vuelta a la general no hay dueño que lo gestione: se limpia la marca.
+      const parche = { agenteId: nuevo, estado: nuevo ? ESTADO_CONVERSACION.ABIERTA : ESTADO_CONVERSACION.NUEVA };
+      if (nuevo) {
+        parche.noLeidos = sequelize.literal('GREATEST(no_leidos, 1)');
+        parche.asignadaPendiente = true;
+      } else {
+        parche.asignadaPendiente = false;
+      }
+      await Conversacion.update(parche, { where: { id }, transaction: t });
       await Contacto.update({ agenteDuenoId: nuevo }, { where: { id: actual.contactoId }, transaction: t });
       await Asignacion.create(
         { conversacionId: id, deAgenteId: anterior, aAgenteId: nuevo, tipo: tipoDeAsignacion(anterior, nuevo), ejecutadoPorId: me },

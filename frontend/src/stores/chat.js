@@ -102,9 +102,9 @@ export const useChat = defineStore('chat', {
       }
     },
     marcarLeidaEnLista(id) {
-      if (this.conversacion) this.conversacion.noLeidos = 0;
+      if (this.conversacion) { this.conversacion.noLeidos = 0; this.conversacion.asignadaPendiente = false; }
       const item = useConversaciones().items.find((c) => c.id === id);
-      if (item) item.noLeidos = 0;
+      if (item) { item.noLeidos = 0; item.asignadaPendiente = false; }
     },
     async recuperarHistorial(id) {
       this.recuperando = true;
