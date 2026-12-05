@@ -22,7 +22,10 @@ const seleccionado = computed(() => chat.conversacion?.id === props.conversacion
       </div>
       <div class="text-[12.5px] text-gray-500 line-clamp-2 [overflow-wrap:anywhere]">{{ conversacion.ultimoMensajeTexto || '' }}</div>
     </div>
-    <div v-if="conversacion.noLeidos > 0" class="self-center bg-green-500 text-white rounded-full min-w-[18px] h-[18px] px-1.5 text-[11px] grid place-items-center font-bold">
+    <div v-if="conversacion.noLeidos > 0"
+      class="self-center text-white rounded-full min-w-[18px] h-[18px] px-1.5 text-[11px] grid place-items-center font-bold"
+      :class="conversacion.asignadaPendiente ? 'bg-red-500' : 'bg-green-500'"
+      :title="conversacion.asignadaPendiente ? 'Asignado a ti — sin abrir' : 'Mensajes sin leer'">
       {{ conversacion.noLeidos }}
     </div>
   </div>

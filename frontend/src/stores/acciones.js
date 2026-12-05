@@ -189,10 +189,12 @@ export const useAcciones = defineStore('acciones', {
     },
     async marcarNoLeido(convId) {
       await apiFetch(`/conversaciones/${convId}/no-leido`, { method: 'POST' });
-      const item = useConversaciones().items.find((c) => c.id === convId);
+      const conv = useConversaciones();
+      const item = conv.items.find((c) => c.id === convId);
       if (item) item.noLeidos = Math.max(item.noLeidos || 0, 1);
       const chat = useChat();
       if (chat.conversacion && chat.conversacion.id === convId) chat.conversacion.noLeidos = Math.max(chat.conversacion.noLeidos || 0, 1);
+      conv.refrescarContadores(); // el badge del filtro de no leídos debe subir
     },
     async resolver(convId) {
       await apiFetch(`/conversaciones/${convId}/resolver`, { method: 'POST' });

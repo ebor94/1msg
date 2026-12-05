@@ -36,6 +36,9 @@ module.exports = (sequelize, DataTypes) =>
       ultimoMensajeTexto: { type: DataTypes.STRING(255), allowNull: true },
       ultimoMensajeDir: { type: DataTypes.ENUM(...Object.values(DIRECCION)), allowNull: true },
       noLeidos: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+      // Chat asignado a un agente que aún no lo abre: la bandeja lo pinta en rojo
+      // (traspaso pendiente). Se limpia al leer (abrir), junto con no_leidos.
+      asignadaPendiente: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
       tomadaEn: { type: DataTypes.DATE, allowNull: true },
       historicoCargadoEn: { type: DataTypes.DATE, allowNull: true }, // backfill bajo demanda hecho
       cerradaEn: { type: DataTypes.DATE, allowNull: true },
